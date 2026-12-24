@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Bayar Kas</title>
+</head>
+<body>
+  <h1>Bayar Kas Online</h1>
+  <p style="color:red"><%= error %></p>
+  <form method="POST" action="/bayar">
+    <p>Kelas:
+      <select name="kelasId">
+        <% daftarKelas.forEach(function (k) { %>
+          <option value="<%= k.id %>"><%= k.kodeKelas %></option>
+        <% }) %>
+      </select>
+    </p>
+    <p>Bulan: <input type="month" name="periode" required></p>
+    <p>Nominal: Rp10.000</p>
+    <button type="submit">Bayar Sekarang</button>
+  </form>
+  <p><a href="/">Kembali</a></p>
+</body>
+</html>

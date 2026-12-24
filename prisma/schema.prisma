@@ -23,7 +23,7 @@ model Transaksi {
   keterangan String
   periode    String?
     deletedAt  DateTime?
-      bukti      String?
+    bukti      String?
   kelas      Kelas?   @relation(fields: [kelasId], references: [id])
   kelasId    Int?
 
@@ -35,4 +35,15 @@ model User {
   username     String @unique
   passwordHash String
   role         String
+}
+
+model Pembayaran {
+  id        Int      @id @default(autoincrement())
+  orderId   String   @unique
+  kelasId   Int
+  periode   String
+  status    String   @default("menunggu")
+  linkBayar String?  @db.Text
+  dibuat    DateTime @default(now())
+  sessionId String?
 }
