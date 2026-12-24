@@ -20,13 +20,20 @@
 
   <h2>Riwayat Transaksi</h2>
   <table border="1" cellpadding="8">
-    <tr><th>Jenis</th><th>Keterangan</th><th>Kelas</th><th>Nominal</th><% if (bendahara) { %><th>Aksi</th><% } %></tr>
+    <tr><th>Jenis</th><th>Keterangan</th><th>Kelas</th><th>Nominal</th><th>Bukti</th><% if (bendahara) { %><th>Aksi</th><% } %></tr>
     <% transaksi.forEach(function (t) { %>
       <tr>
         <td><%= t.jenis %></td>
         <td><%= t.keterangan %></td>
         <td><%= t.kelas ? t.kelas.kodeKelas : '-' %></td>
         <td>Rp<%= t.nominal.toLocaleString('id-ID') %></td>
+        <td>
+          <% if (t.bukti) { %>
+            <a href="/uploads/<%= t.bukti %>" target="_blank">Lihat</a>
+          <% } else { %>
+            -
+          <% } %>
+        </td>
         <% if (bendahara) { %>
           <td>
             <form method="POST" action="/hapus/<%= t.id %>" onsubmit="return confirm('Yakin hapus?')">

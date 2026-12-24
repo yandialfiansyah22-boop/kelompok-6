@@ -23,6 +23,7 @@ model Transaksi {
   keterangan String
   periode    String?
     deletedAt  DateTime?
+      bukti      String?
   kelas      Kelas?   @relation(fields: [kelasId], references: [id])
   kelasId    Int?
 

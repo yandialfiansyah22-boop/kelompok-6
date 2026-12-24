@@ -2,12 +2,25 @@ require('dotenv').config();
 const express = require('express');
 const session = require('express-session');
 const bcrypt = require('bcryptjs');
+const multer = require('multer');
 const { PrismaClient } = require('@prisma/client');
 
 const app = express();
 const prisma = new PrismaClient();
 
+// Pengaturan unggah bukti
+const jenisFile = { 'image/jpeg': '.jpg', 'image/png': '.png', 'application/pdf': '.pdf' };
+const upload = multer({
+  storage: multer.diskStorage({
+    destination: 'uploads',
+    filename: (req, file, cb) => cb(null, Date.now() + '-' + Math.round(Math.random() * 1e9) + jenisFile[file.mimetype]),
+  }),
+  limits: { fileSize: 2 * 1024 * 1024 },
+  fileFilter: (req, file, cb) => cb(null, Object.hasOwn(jenisFile, file.mimetype)),
+});
+
 app.set('view engine', 'ejs');
+app.use('/uploads', express.static('uploads'));
 app.use(express.urlencoded({ extended: true }));
 app.use(session({
   secret: process.env.SESSION_SECRET,
@@ -52,16 +65,27 @@ app.post('/login', async (req, res) => {
 
 app.get('/logout', (req, res) => req.session.destroy(() => res.redirect('/')));
 
-app.get('/tambah', wajibBendahara, (req, res) => res.render('tambah'));
+app.get('/tambah', wajibBendahara, (req, res) => res.render('tambah', { error: '' }));
 
-app.post('/tambah', wajibBendahara, async (req, res) => {
-  const keterangan = (req.body.keterangan || '').trim();
-  const nominal = Number(req.body.nominal);
-  if (!keterangan || !Number.isInteger(nominal) || nominal <= 0) {
-    return res.status(400).send('Data tidak valid');
-  }
-  await prisma.transaksi.create({ data: { jenis: 'pengeluaran', keterangan, nominal } });
-  res.redirect('/');
+app.post('/tambah', wajibBendahara, (req, res, next) => {
+  upload.single('bukti')(req, res, async (err) => {
+    if (err) return res.render('tambah', { error: 'Gagal unggah. Ukuran maksimal 2 MB.' });
+
+    const keterangan = (req.body.keterangan || '').trim();
+    const nominal = Number(req.body.nominal);
+    if (!keterangan || !Number.isInteger(nominal) || nominal <= 0 || !req.file) {
+      return res.render('tambah', { error: 'Data tidak lengkap atau jenis file salah.' });
+    }
+
+    try {
+      await prisma.transaksi.create({
+        data: { jenis: 'pengeluaran', keterangan, nominal, bukti: req.file.filename },
+      });
+      res.redirect('/');
+    } catch (e) {
+      next(e);
+    }
+  });
 });
 
 async function tampilSetoran(res, error) {
@@ -89,7 +113,6 @@ app.post('/setoran', wajibBendahara, async (req, res) => {
 });
 
 app.post('/hapus/:id', wajibBendahara, async (req, res) => {
-  // periode dikosongkan supaya bulan itu bisa diinput ulang
   await prisma.transaksi.updateMany({
     where: { id: Number(req.params.id) || 0, deletedAt: null },
     data: { deletedAt: new Date(), periode: null },

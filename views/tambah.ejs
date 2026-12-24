@@ -6,9 +6,11 @@
 </head>
 <body>
   <h1>Tambah Pengeluaran</h1>
-  <form method="POST" action="/tambah">
+  <p style="color:red"><%= error %></p>
+  <form method="POST" action="/tambah" enctype="multipart/form-data">
     <p>Keterangan: <input type="text" name="keterangan" required></p>
     <p>Nominal: <input type="number" name="nominal" min="1" required></p>
+    <p>Bukti (JPG/PNG/PDF, maks 2 MB): <input type="file" name="bukti" accept=".jpg,.jpeg,.png,.pdf" required></p>
     <button type="submit">Simpan</button>
   </form>
   <p><a href="/">Kembali</a></p>
