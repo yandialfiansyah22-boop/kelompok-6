@@ -1,0 +1,37 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model Kelas {
+  id        Int         @id @default(autoincrement())
+  kodeKelas String      @unique
+  angkatan  Int
+  kelas     String
+  transaksi Transaksi[]
+}
+
+model Transaksi {
+  id         Int      @id @default(autoincrement())
+  tanggal    DateTime @default(now())
+  jenis      String
+  nominal    Int
+  keterangan String
+  periode    String?
+    deletedAt  DateTime?
+  kelas      Kelas?   @relation(fields: [kelasId], references: [id])
+  kelasId    Int?
+
+  @@unique([kelasId, periode])
+}
+
+model User {
+  id           Int    @id @default(autoincrement())
+  username     String @unique
+  passwordHash String
+  role         String
+}

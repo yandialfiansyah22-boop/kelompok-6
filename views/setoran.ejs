@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Catat Setoran</title>
+</head>
+<body>
+  <h1>Catat Setoran Manual</h1>
+  <p style="color:red"><%= error %></p>
+  <form method="POST" action="/setoran">
+    <p>Kelas:
+      <select name="kelasId">
+        <% daftarKelas.forEach(function (k) { %>
+          <option value="<%= k.id %>"><%= k.kodeKelas %></option>
+        <% }) %>
+      </select>
+    </p>
+    <p>Bulan: <input type="month" name="periode" required></p>
+    <p>Nominal: Rp10.000</p>
+    <button type="submit">Simpan</button>
+  </form>
+  <p><a href="/">Kembali</a></p>
+</body>
+</html>

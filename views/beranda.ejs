@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>INFOKAS</title>
+</head>
+<body>
+  <h1>INFOKAS</h1>
+  <p>
+    <a href="/kelas">Setoran per Kelas</a>
+    <% if (bendahara) { %>
+      | <a href="/setoran">Catat Setoran</a>
+      | <a href="/tambah">Tambah Pengeluaran</a>
+      | <a href="/logout">Logout</a>
+    <% } else { %>
+      | <a href="/login">Login</a>
+    <% } %>
+  </p>
+  <p>Saldo Kas: Rp<%= saldo.toLocaleString('id-ID') %></p>
+
+  <h2>Riwayat Transaksi</h2>
+  <table border="1" cellpadding="8">
+    <tr><th>Jenis</th><th>Keterangan</th><th>Kelas</th><th>Nominal</th><% if (bendahara) { %><th>Aksi</th><% } %></tr>
+    <% transaksi.forEach(function (t) { %>
+      <tr>
+        <td><%= t.jenis %></td>
+        <td><%= t.keterangan %></td>
+        <td><%= t.kelas ? t.kelas.kodeKelas : '-' %></td>
+        <td>Rp<%= t.nominal.toLocaleString('id-ID') %></td>
+        <% if (bendahara) { %>
+          <td>
+            <form method="POST" action="/hapus/<%= t.id %>" onsubmit="return confirm('Yakin hapus?')">
+              <button type="submit">Hapus</button>
+            </form>
+          </td>
+        <% } %>
+      </tr>
+    <% }) %>
+  </table>
+</body>
+</html>
