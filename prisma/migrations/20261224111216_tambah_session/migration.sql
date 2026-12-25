@@ -1,2 +1,2 @@
 -- AlterTable
-ALTER TABLE `pembayaran` ADD COLUMN `sessionId` VARCHAR(191) NULL;
+ALTER TABLE `Pembayaran` ADD COLUMN `sessionId` VARCHAR(191) NULL;

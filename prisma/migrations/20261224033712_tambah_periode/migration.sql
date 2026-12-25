@@ -5,7 +5,7 @@
 
 */
 -- AlterTable
-ALTER TABLE `transaksi` ADD COLUMN `periode` VARCHAR(191) NULL;
+ALTER TABLE `Transaksi` ADD COLUMN `periode` VARCHAR(191) NULL;
 
 -- CreateIndex
 CREATE UNIQUE INDEX `Transaksi_kelasId_periode_key` ON `Transaksi`(`kelasId`, `periode`);

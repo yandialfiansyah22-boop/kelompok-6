@@ -1,2 +1,2 @@
 -- AlterTable
-ALTER TABLE `transaksi` ADD COLUMN `deletedAt` DATETIME(3) NULL;
+ALTER TABLE `Transaksi` ADD COLUMN `deletedAt` DATETIME(3) NULL;
