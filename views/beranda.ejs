@@ -2,12 +2,17 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="/style.css">
   <title>INFOKAS</title>
 </head>
 <body>
   <h1>INFOKAS</h1>
   <p>
     <a href="/kelas">Setoran per Kelas</a>
+        | <a href="/bayar">Bayar Kas</a>
+    | <a href="/laporan/pdf">Unduh PDF</a>
+    | <a href="/laporan/excel">Unduh Excel</a>
     <% if (bendahara) { %>
       | <a href="/setoran">Catat Setoran</a>
       | <a href="/tambah">Tambah Pengeluaran</a>
@@ -16,7 +21,7 @@
       | <a href="/login">Login</a>
     <% } %>
   </p>
-  <p>Saldo Kas: Rp<%= saldo.toLocaleString('id-ID') %></p>
+    <p class="saldo">Saldo Kas: Rp<%= saldo.toLocaleString('id-ID') %></p>
 
   <h2>Riwayat Transaksi</h2>
   <table border="1" cellpadding="8">

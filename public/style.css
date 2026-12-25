@@ -1,0 +1,15 @@
+:root { --bg:#f4f6fb; --kartu:#fff; --teks:#1f2937; --garis:#e5e7eb; --biru:#2563eb; }
+@media (prefers-color-scheme: dark) {
+  :root { --bg:#111827; --kartu:#1f2937; --teks:#f3f4f6; --garis:#374151; --biru:#3b82f6; }
+}
+body { font-family: system-ui, sans-serif; background: var(--bg); color: var(--teks);
+       max-width: 900px; margin: 0 auto; padding: 24px; }
+h1 { color: var(--biru); }
+a { color: var(--biru); margin-right: 8px; }
+table { width: 100%; border-collapse: collapse; background: var(--kartu); display: block; overflow-x: auto; }
+th, td { border: 1px solid var(--garis); padding: 10px; text-align: left; white-space: nowrap; }
+form p, .saldo { background: var(--kartu); padding: 12px; border-radius: 8px; }
+.saldo { font-size: 24px; font-weight: bold; border-left: 6px solid var(--biru); }
+input, select { padding: 8px; border: 1px solid var(--garis); border-radius: 6px; }
+button { background: var(--biru); color: #fff; border: 0; padding: 8px 16px; border-radius: 6px; cursor: pointer; }
+td form { margin: 0; }

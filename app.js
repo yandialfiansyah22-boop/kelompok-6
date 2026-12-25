@@ -20,6 +20,7 @@ const upload = multer({
 });
 
 app.set('view engine', 'ejs');
+app.use(express.static('public'));
 app.use('/uploads', express.static('uploads'));
 app.use(express.urlencoded({ extended: true }));
 app.use(session({
@@ -131,5 +132,6 @@ app.get('/kelas', async (req, res) => {
 });
 
 require('./rute-bayar')(app, prisma);
+require('./rute-laporan')(app, prisma);
 
 app.listen(3000, () => console.log('Server jalan di http://localhost:3000'));
