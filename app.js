@@ -6,6 +6,8 @@ const multer = require('multer');
 const { PrismaClient } = require('@prisma/client');
 
 const app = express();
+app.set('trust proxy', 1);
+app.post('/login', require('express-rate-limit')({ windowMs: 15 * 60 * 1000, limit: 10 }));
 const prisma = new PrismaClient();
 
 // Pengaturan unggah bukti
@@ -143,4 +145,4 @@ app.get('/tentang', (req, res) => res.render('tentang', { bendahara: req.session
 require('./rute-password')(app, prisma);
 require('./rute-foto')(app);
 
-app.listen(3000, () => console.log('Server jalan di http://localhost:3000'));
+app.listen(process.env.PORT || 3000, () => console.log('Server jalan di http://localhost:3000'));
