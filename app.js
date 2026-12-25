@@ -30,6 +30,11 @@ app.use(session({
   cookie: { httpOnly: true, sameSite: 'lax', maxAge: 60 * 60 * 1000 },
 }));
 
+app.use((req, res, next) => {
+  res.locals.bendahara = req.session.role === 'bendahara';
+    res.locals.akunKelas = req.session.role === 'kelas';
+  next();
+});
 function wajibBendahara(req, res, next) {
   if (req.session.role === 'bendahara') return next();
   res.redirect('/login');
@@ -60,7 +65,8 @@ app.post('/login', async (req, res) => {
   }
   req.session.regenerate(() => {
     req.session.role = user.role;
-    res.redirect('/');
+        req.session.kelasId = user.kelasId;
+        res.redirect(user.role === 'kelas' ? '/tagihan' : '/');
   });
 });
 
@@ -122,16 +128,18 @@ app.post('/hapus/:id', wajibBendahara, async (req, res) => {
 });
 
 app.get('/kelas', async (req, res) => {
-  const tahun = 2026;
+    const tahun = Number(req.query.tahun) || new Date().getFullYear();
   const namaBulan = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
   const daftarKelas = await prisma.kelas.findMany({
     include: { transaksi: true },
     orderBy: { id: 'asc' },
   });
-  res.render('kelas', { tahun, namaBulan, daftarKelas });
+    res.render('kelas', { tahun, namaBulan, daftarKelas, bendahara: req.session.role === 'bendahara' });
 });
 
 require('./rute-bayar')(app, prisma);
 require('./rute-laporan')(app, prisma);
+app.get('/tentang', (req, res) => res.render('tentang', { bendahara: req.session.role === 'bendahara' }));
+require('./rute-password')(app, prisma);
 
 app.listen(3000, () => console.log('Server jalan di http://localhost:3000'));

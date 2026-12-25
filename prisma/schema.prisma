@@ -35,6 +35,7 @@ model User {
   username     String @unique
   passwordHash String
   role         String
+  kelasId      Int?
 }
 
 model Pembayaran {

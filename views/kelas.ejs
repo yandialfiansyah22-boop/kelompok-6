@@ -2,29 +2,36 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <link rel="stylesheet" href="/style.css">
-  <title>Setoran per Kelas</title>
+  <title>Rekap Kelas</title>
 </head>
 <body>
-  <h1>Setoran per Kelas <%= tahun %></h1>
-  <table border="1" cellpadding="8">
-    <tr>
-      <th>Kelas</th>
-      <% namaBulan.forEach(function (b) { %>
-        <th><%= b %></th>
-      <% }) %>
-    </tr>
-    <% daftarKelas.forEach(function (k) { %>
+  <%- include('menu') %>
+  <h1>Setoran per kelas <%= tahun %></h1>
+  <p>✓ berarti sudah membayar Rp10.000 pada bulan itu.</p>
+  <div class="tabel rekap">
+    <table>
       <tr>
-        <td><%= k.kodeKelas %></td>
-        <% namaBulan.forEach(function (b, i) { %>
-          <% const periode = tahun + '-' + String(i + 1).padStart(2, '0') %>
-          <td><%= k.transaksi.some(t => t.periode === periode) ? '✅' : '-' %></td>
-        <% }) %>
+        <th>Kelas</th>
+        <% namaBulan.forEach(function (b) { %><th><%= b %></th><% }) %>
       </tr>
-    <% }) %>
-  </table>
-  <p><a href="/">Kembali</a></p>
+      <% daftarKelas.forEach(function (k) { %>
+        <tr>
+          <td><strong><%= k.kodeKelas %></strong></td>
+          <% namaBulan.forEach(function (b, i) { %>
+            <% const periode = tahun + '-' + String(i + 1).padStart(2, '0') %>
+            <td>
+              <% if (k.transaksi.some(t => t.periode === periode)) { %>
+                <span class="lunas">✓</span>
+              <% } else { %>
+                <span class="belum">–</span>
+              <% } %>
+            </td>
+          <% }) %>
+        </tr>
+      <% }) %>
+    </table>
+  </div>
 </body>
 </html>

@@ -2,25 +2,26 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <link rel="stylesheet" href="/style.css">
   <title>Bayar Kas</title>
 </head>
 <body>
-  <h1>Bayar Kas Online</h1>
-  <p style="color:red"><%= error %></p>
+  <%- include('menu') %>
+  <h1>Bayar kas online</h1>
+  <p>Iuran Rp10.000 per kelas per bulan.</p>
+  <% if (error) { %><p class="pesan"><%= error %></p><% } %>
   <form method="POST" action="/bayar">
-    <p>Kelas:
+    <p>Kelas
       <select name="kelasId">
         <% daftarKelas.forEach(function (k) { %>
           <option value="<%= k.id %>"><%= k.kodeKelas %></option>
         <% }) %>
       </select>
     </p>
-    <p>Bulan: <input type="month" name="periode" required></p>
-    <p>Nominal: Rp10.000</p>
-    <button type="submit">Bayar Sekarang</button>
+    <p>Bulan <input type="month" name="periode" required></p>
+    <button type="submit">Bayar Rp10.000</button>
   </form>
-  <p><a href="/">Kembali</a></p>
+  <p><a href="/cek-bayar">Sudah membayar? Cek status</a></p>
 </body>
 </html>

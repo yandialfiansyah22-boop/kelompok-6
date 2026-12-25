@@ -3,16 +3,16 @@ const bcrypt = require('bcryptjs');
 const prisma = new PrismaClient();
 
 async function main() {
-  const baru = process.argv[2];
-  if (!baru || baru.length < 10) {
-    console.log('Password minimal 10 karakter.');
+  const [username, baru] = process.argv.slice(2);
+  if (!username || !baru || baru.length < 10) {
+    console.log('Cara pakai: node ganti-password.js username password (minimal 10 karakter)');
     return;
   }
   await prisma.user.update({
-    where: { username: 'bendahara' },
+    where: { username },
     data: { passwordHash: await bcrypt.hash(baru, 10) },
   });
-  console.log('Password berhasil diganti.');
+  console.log('Password ' + username + ' berhasil diganti.');
 }
 
 main().finally(() => prisma.$disconnect());

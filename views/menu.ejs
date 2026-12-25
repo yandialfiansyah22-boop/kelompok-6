@@ -1,0 +1,45 @@
+<header>
+  <div class="merek">
+    <img src="/img/logo-hmif.jpg" alt="Logo HMIF">
+    INFOKAS
+  </div>
+  <nav>
+    <a href="/">Beranda</a>
+    <a href="/kelas">Rekap Kelas</a>
+    <a href="/tentang">Tentang</a>
+    <% if (bendahara) { %>
+      <a href="/setoran">Catat Setoran</a>
+      <a href="/tambah">Pengeluaran</a>
+      <a href="/password">Ganti Password</a>
+      <a href="/logout">Logout</a>
+    <% } else if (akunKelas) { %>
+      <a href="/tagihan">Tagihan</a>
+      <a href="/bayar">Bayar Kas</a>
+      <a href="/password">Ganti Password</a>
+      <a href="/logout">Logout</a>
+    <% } else { %>
+      <a href="/bayar">Bayar Kas</a>
+      <a href="/login">Login</a>
+    <% } %>
+  </nav>
+</header>
+
+<a class="wa-bantuan" href="https://wa.me/6281515787650" target="_blank" rel="noopener" aria-label="Chat admin lewat WhatsApp">
+  <span class="wa-pesan">Ada masalah? Coba hubungi admin di sini</span>
+  <span class="wa-bulat">💬</span>
+</a>
+
+<style>
+  .wa-bantuan { position: fixed; right: 40px; bottom: 70px; z-index: 999; display: flex; align-items: center;
+                gap: 12px; margin: 0; text-decoration: none; }
+  .wa-bulat { width: 70px; height: 70px; border-radius: 50%; background: #25d366; display: grid;
+              place-items: center; font-size: 34px; box-shadow: 0 10px 24px rgba(0,0,0,.25); }
+  .wa-pesan { background: #fff; color: #111a3a; padding: 10px 16px; border-radius: 14px; font-size: 14px;
+              max-width: 210px; box-shadow: 0 8px 20px rgba(0,0,0,.18);
+              opacity: 0; animation: wa-muncul 5s infinite; }
+  @keyframes wa-muncul {
+    0%, 55% { opacity: 0; transform: translateX(16px); }
+    62%, 92% { opacity: 1; transform: translateX(0); }
+    100% { opacity: 0; transform: translateX(16px); }
+  }
+</style>

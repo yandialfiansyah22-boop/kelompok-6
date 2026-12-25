@@ -4,10 +4,15 @@ module.exports = (app, prisma) => {
   const kunci = () => 'Basic ' + Buffer.from(process.env.XENDIT_SECRET_KEY + ':').toString('base64');
 
   async function tampil(res, error) {
-    const daftarKelas = await prisma.kelas.findMany({ orderBy: { id: 'asc' } });
+        const daftarKelas = await prisma.kelas.findMany({ where: { id: res.req.session.kelasId } });
     res.render('bayar', { daftarKelas, error });
   }
 
+    app.use('/bayar', (req, res, next) => {
+    if (req.session.role !== 'kelas') return res.redirect('/login');
+    if (req.method === 'POST') req.body.kelasId = req.session.kelasId;
+    next();
+  });
   app.get('/bayar', (req, res) => tampil(res, ''));
 
   app.post('/bayar', async (req, res) => {
@@ -37,6 +42,7 @@ module.exports = (app, prisma) => {
           amount: 10000,
           currency: 'IDR',
           country: 'ID',
+                    success_return_url: process.env.APP_URL + '/cek-bayar',
           customer: {
             reference_id: 'cust-' + orderId,
             type: 'INDIVIDUAL',
@@ -90,5 +96,33 @@ module.exports = (app, prisma) => {
       console.log(e);
       res.status(500).send('Gagal cek pembayaran. Lihat CMD.');
     }
+  });
+    const MULAI = '2026-09';
+  const TGL_TEMPO = 10;
+
+  app.get('/tagihan', async (req, res) => {
+    if (req.session.role !== 'kelas') return res.redirect('/login');
+    const kelas = await prisma.kelas.findUnique({
+      where: { id: req.session.kelasId }, include: { transaksi: true },
+    });
+    const tagihan = [];
+    const sekarang = new Date();
+    let [tahun, bulan] = MULAI.split('-').map(Number);
+
+    while (new Date(tahun, bulan - 1, 1) <= sekarang) {
+      const periode = tahun + '-' + String(bulan).padStart(2, '0');
+      if (!kelas.transaksi.some((t) => t.periode === periode)) {
+        const tempo = new Date(tahun, bulan - 1, TGL_TEMPO, 23, 59, 59);
+        tagihan.push({
+          periode,
+          nama: tempo.toLocaleDateString('id-ID', { month: 'long', year: 'numeric' }),
+          tempo: tempo.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }),
+          telat: sekarang > tempo,
+        });
+      }
+      bulan++;
+      if (bulan > 12) { bulan = 1; tahun++; }
+    }
+    res.render('tagihan', { kelas, tagihan });
   });
 };

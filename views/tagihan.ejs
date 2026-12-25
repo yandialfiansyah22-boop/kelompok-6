@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="/style.css">
+  <title>Tagihan Kelas</title>
+</head>
+<body>
+  <%- include('menu') %>
+  <h1>Tagihan <%= kelas.kodeKelas %></h1>
+  <% if (tagihan.length === 0) { %>
+    <p>Semua iuran sampai bulan ini sudah lunas. 🎉</p>
+  <% } else { %>
+    <p><%= tagihan.length %> bulan belum dibayar, total Rp<%= (tagihan.length * 10000).toLocaleString('id-ID') %>.</p>
+    <div class="tabel">
+      <table>
+        <tr><th>Bulan</th><th>Jatuh tempo</th><th>Status</th><th>Aksi</th></tr>
+        <% tagihan.forEach(function (t) { %>
+          <tr>
+            <td><%= t.nama %></td>
+            <td><%= t.tempo %></td>
+            <td class="<%= t.telat ? 'pengeluaran' : '' %>"><%= t.telat ? 'Terlambat' : 'Belum dibayar' %></td>
+            <td>
+              <form method="POST" action="/bayar" style="all:unset">
+                <input type="hidden" name="periode" value="<%= t.periode %>">
+                <button type="submit">Bayar Rp10.000</button>
+              </form>
+            </td>
+          </tr>
+        <% }) %>
+      </table>
+    </div>
+  <% } %>
+</body>
+</html>
