@@ -11,6 +11,11 @@
 
   <section class="intro">
     <div class="teks">
+            <% const jam = new Date().getHours();
+         const waktu = jam < 11 ? 'pagi' : jam < 15 ? 'siang' : jam < 18 ? 'sore' : 'malam'; %>
+      <p style="display:inline-block; margin:0; padding:8px 18px; border-radius:999px; background:var(--kartu); color:var(--biru); font-weight:800; box-shadow:0 8px 20px rgba(20,39,127,.12);">
+        👋 Selamat <%= waktu %>, selamat datang di INFOKAS!
+      </p>
       <p>Kas Himpunan Mahasiswa Informatika</p>
       <h1>Kas HMIF yang terbuka, rapi, dan mudah dicek</h1>
       <p>Lihat uang masuk dan keluar, periksa setoran kelasmu, dan bayar iuran secara online.</p>

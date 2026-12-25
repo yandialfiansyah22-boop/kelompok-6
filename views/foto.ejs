@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="/style.css">
+  <title>Kelola Foto</title>
+</head>
+<body>
+  <%- include('menu') %>
+  <h1>Kelola foto kegiatan</h1>
+  <% if (pesan) { %><p class="pesan"><%= pesan %></p><% } %>
+  <div class="kartu-grid">
+    <% [1, 2, 3].forEach(function (n) { %>
+      <article>
+        <img src="/img/foto<%= n %>.jpg?v=<%= Date.now() %>" alt="Foto <%= n %>" style="width:100%; height:160px; object-fit:cover; border-radius:10px">
+        <form method="POST" action="/foto/<%= n %>" enctype="multipart/form-data" style="all:unset">
+          <p><input type="file" name="foto" accept=".jpg,.jpeg" required></p>
+          <button type="submit">Ganti foto <%= n %></button>
+        </form>
+      </article>
+    <% }) %>
+  </div>
+</body>
+</html>

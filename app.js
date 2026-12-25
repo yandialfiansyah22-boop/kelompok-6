@@ -141,5 +141,6 @@ require('./rute-bayar')(app, prisma);
 require('./rute-laporan')(app, prisma);
 app.get('/tentang', (req, res) => res.render('tentang', { bendahara: req.session.role === 'bendahara' }));
 require('./rute-password')(app, prisma);
+require('./rute-foto')(app);
 
 app.listen(3000, () => console.log('Server jalan di http://localhost:3000'));
