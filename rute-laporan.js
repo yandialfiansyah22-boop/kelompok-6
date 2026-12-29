@@ -8,10 +8,19 @@ const rp = (n) => (n < 0 ? '-Rp' : 'Rp') + Math.abs(n).toLocaleString('id-ID');
 const tgl = (d) => d.toLocaleDateString('id-ID', { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'Asia/Jakarta' });
 const sekarang = () => new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Jakarta' });
 
+const judulLaporan = (kelas) => (kelas ? 'LAPORAN SETORAN KELAS ' + kelas.kodeKelas : 'LAPORAN KAS HMIF');
+const namaFile = (kelas) => (kelas ? 'setoran-' + kelas.kodeKelas.toLowerCase().replaceAll(' ', '-') : 'laporan-kas-infokas');
+
 module.exports = (app, prisma) => {
-  async function ambilData() {
+  // ?kelas=ID untuk laporan satu kelas, tanpa itu untuk semua transaksi
+  async function ambilKelas(req) {
+    if (!req.query.kelas) return null;
+    return prisma.kelas.findUnique({ where: { id: Number(req.query.kelas) || 0 } });
+  }
+
+  async function ambilData(kelas) {
     const data = await prisma.transaksi.findMany({
-      where: { deletedAt: null }, include: { kelas: true }, orderBy: [{ tanggal: 'asc' }, { id: 'asc' }],
+      where: { deletedAt: null, ...(kelas && { kelasId: kelas.id }) }, include: { kelas: true }, orderBy: [{ tanggal: 'asc' }, { id: 'asc' }],
     });
     let masuk = 0, keluar = 0;
     const baris = data.map((x, i) => {
@@ -26,28 +35,32 @@ module.exports = (app, prisma) => {
 
   app.get('/laporan/pdf', async (req, res, next) => {
     try {
-      const { baris, masuk, keluar, saldo } = await ambilData();
-      res.attachment('laporan-kas-infokas.pdf');
+      const kelas = await ambilKelas(req);
+      if (req.query.kelas && !kelas) return res.status(404).send('Kelas tidak ditemukan');
+      const { baris, masuk, keluar, saldo } = await ambilData(kelas);
+      res.attachment(namaFile(kelas) + '.pdf');
       const doc = new PDFDocument({ size: 'A4', margin: 40, bufferPages: true });
       doc.pipe(res);
 
       // Kop laporan
       const logo = path.join(__dirname, 'public/img/logo-hmif.jpg');
       if (fs.existsSync(logo)) { try { doc.image(logo, 40, 36, { width: 52 }); } catch (e) { console.log('Logo dilewati'); } }
-      doc.font('Helvetica-Bold').fontSize(16).fillColor(BIRU).text('LAPORAN KAS HMIF', 40, 40, { width: 515, align: 'center' });
+      doc.font('Helvetica-Bold').fontSize(16).fillColor(BIRU).text(judulLaporan(kelas), 40, 40, { width: 515, align: 'center' });
       doc.font('Helvetica').fontSize(10).fillColor('#333333')
         .text('Himpunan Mahasiswa Informatika - STT Cipasung', { width: 515, align: 'center' })
         .text('Dicetak: ' + sekarang(), { width: 515, align: 'center' });
       doc.moveTo(40, 96).lineTo(555, 96).lineWidth(2).strokeColor(HIJAU).stroke();
 
       // Ringkasan
-      [['Total pemasukan', masuk, HIJAU], ['Total pengeluaran', keluar, MERAH], ['Saldo akhir', saldo, BIRU]]
-        .forEach(([judul, nilai, warna], i) => {
-          const x = 40 + i * 175;
-          doc.rect(x, 108, 165, 44).fill(warna);
-          doc.fillColor('#FFFFFF').font('Helvetica').fontSize(9).text(judul, x + 10, 116);
-          doc.font('Helvetica-Bold').fontSize(14).text(rp(nilai), x + 10, 130);
-        });
+      const ringkasan = kelas
+        ? [['Total setoran', rp(masuk), HIJAU], ['Jumlah pembayaran', baris.length + ' kali', BIRU]]
+        : [['Total pemasukan', rp(masuk), HIJAU], ['Total pengeluaran', rp(keluar), MERAH], ['Saldo akhir', rp(saldo), BIRU]];
+      ringkasan.forEach(([judul, nilai, warna], i) => {
+        const x = 40 + i * 175;
+        doc.rect(x, 108, 165, 44).fill(warna);
+        doc.fillColor('#FFFFFF').font('Helvetica').fontSize(9).text(judul, x + 10, 116);
+        doc.font('Helvetica-Bold').fontSize(14).text(nilai, x + 10, 130);
+      });
 
       // Tabel
       const kolom = [['No', 28, 'center'], ['Tanggal', 62, 'left'], ['Keterangan', 154, 'left'], ['Kelas', 46, 'left'],
@@ -91,7 +104,9 @@ module.exports = (app, prisma) => {
 
   app.get('/laporan/excel', async (req, res, next) => {
     try {
-      const { baris, masuk, keluar, saldo } = await ambilData();
+      const kelas = await ambilKelas(req);
+      if (req.query.kelas && !kelas) return res.status(404).send('Kelas tidak ditemukan');
+      const { baris, masuk, keluar, saldo } = await ambilData(kelas);
       const buku = new ExcelJS.Workbook();
       const s = buku.addWorksheet('Laporan Kas', {
         views: [{ state: 'frozen', ySplit: 5 }],
@@ -99,7 +114,7 @@ module.exports = (app, prisma) => {
       });
       [6, 14, 42, 12, 16, 16, 18].forEach((w, i) => { s.getColumn(i + 1).width = w; });
 
-      ['LAPORAN KAS HMIF', 'Himpunan Mahasiswa Informatika - STT Cipasung', 'Dicetak: ' + sekarang()].forEach((t, i) => {
+      [judulLaporan(kelas), 'Himpunan Mahasiswa Informatika - STT Cipasung', 'Dicetak: ' + sekarang()].forEach((t, i) => {
         s.mergeCells(i + 1, 1, i + 1, 7);
         const c = s.getCell(i + 1, 1);
         c.value = t;
@@ -127,7 +142,7 @@ module.exports = (app, prisma) => {
       tulis(6 + baris.length, ['', '', 'TOTAL', '', masuk, keluar, saldo], { font: { bold: true }, fill: isi('FFE3F2E9') });
       if (baris.length) s.autoFilter = { from: 'A5', to: { row: 5 + baris.length, column: 7 } };
 
-      res.attachment('laporan-kas-infokas.xlsx');
+      res.attachment(namaFile(kelas) + '.xlsx');
       await buku.xlsx.write(res);
       res.end();
     } catch (e) { next(e); }

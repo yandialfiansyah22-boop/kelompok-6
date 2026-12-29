@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="/style.css">
+  <title>Edit Transaksi</title>
+</head>
+<body>
+  <%- include('menu') %>
+  <h1>Edit transaksi</h1>
+  <% if (error) { %><p class="pesan"><%= error %></p><% } %>
+  <form method="POST" action="/ubah/<%= t.id %>">
+    <% if (t.jenis === 'pemasukan') { %>
+      <p>Kelas
+        <select name="kelasId">
+          <% daftarKelas.forEach(function (k) { %>
+            <option value="<%= k.id %>" <%= k.id === t.kelasId ? 'selected' : '' %>><%= k.kodeKelas %></option>
+          <% }) %>
+        </select>
+      </p>
+      <p>Bulan <input type="month" name="periode" value="<%= t.periode %>" required></p>
+    <% } else { %>
+      <p>Keterangan <input type="text" name="keterangan" value="<%= t.keterangan %>" required></p>
+      <p>Nominal <input type="number" name="nominal" min="1" value="<%= t.nominal %>" required></p>
+    <% } %>
+    <button type="submit">Simpan perubahan</button>
+  </form>
+  <p><a href="/">Batal</a></p>
+</body>
+</html>

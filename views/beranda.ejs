@@ -61,7 +61,10 @@
               <% } %>
             </td>
             <% if (bendahara) { %>
-              <td><form method="POST" action="/hapus/<%= t.id %>" onsubmit="return confirm('Yakin hapus?')"><button>Hapus</button></form></td>
+               <td>
+                <% if (!t.keterangan.startsWith('Bayar online')) { %><a href="/ubah/<%= t.id %>">Edit</a><% } %>
+                <form method="POST" action="/hapus/<%= t.id %>" onsubmit="return confirm('Yakin hapus?')" style="all:unset"><button>Hapus</button></form>
+              </td>
             <% } %>
           </tr>
         <% }) %>

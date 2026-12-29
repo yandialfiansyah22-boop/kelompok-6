@@ -146,5 +146,6 @@ app.get('/tentang', (req, res) => res.render('tentang', { bendahara: req.session
 require('./rute-password')(app, prisma);
 require('./rute-foto')(app);
 require('./rute-bukti')(app, prisma);
+require('./rute-kelola')(app, prisma, wajibBendahara);
 
 app.listen(process.env.PORT || 3000, () => console.log('Server jalan di http://localhost:3000'));

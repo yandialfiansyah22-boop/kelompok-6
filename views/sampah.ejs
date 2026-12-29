@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="/style.css">
+  <title>Riwayat Hapus</title>
+</head>
+<body>
+  <%- include('menu') %>
+  <h1>Riwayat hapus</h1>
+  <% if (pesan) { %><p class="pesan"><%= pesan %></p><% } %>
+  <% if (data.length === 0) { %><p>Belum ada data yang dihapus.</p><% } %>
+  <div class="tabel">
+    <table>
+      <tr><th>Dihapus</th><th>Keterangan</th><th>Kelas</th><th>Nominal</th><th>Aksi</th></tr>
+      <% data.forEach(function (t) { %>
+        <tr>
+          <td><%= t.deletedAt.toLocaleDateString('id-ID') %></td>
+          <td><%= t.keterangan %></td>
+          <td><%= t.kelas ? t.kelas.kodeKelas : '-' %></td>
+          <td class="<%= t.jenis %>">Rp<%= t.nominal.toLocaleString('id-ID') %></td>
+          <td><form method="POST" action="/pulihkan/<%= t.id %>" style="all:unset"><button>Pulihkan</button></form></td>
+        </tr>
+      <% }) %>
+    </table>
+  </div>
+</body>
+</html>
