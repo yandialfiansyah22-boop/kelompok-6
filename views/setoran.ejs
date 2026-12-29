@@ -2,23 +2,25 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <link rel="stylesheet" href="/style.css">
   <title>Catat Setoran</title>
 </head>
 <body>
   <%- include('menu') %>
   <h1>Catat Setoran Manual</h1>
-  <p style="color:red"><%= error %></p>
-  <form method="POST" action="/setoran">
-    <p>Kelas:
+  <% if (error) { %><p class="pesan"><%= error %></p><% } %>
+  <form method="POST" action="/setoran" enctype="multipart/form-data">
+    <p>Kelas
       <select name="kelasId">
         <% daftarKelas.forEach(function (k) { %>
           <option value="<%= k.id %>"><%= k.kodeKelas %></option>
         <% }) %>
       </select>
     </p>
-    <p>Bulan: <input type="month" name="periode" required></p>
+    <p>Bulan <input type="month" name="periode" required></p>
+    <p>Bukti pembayaran (JPG/PNG/PDF, maks 2 MB)
+      <input type="file" name="bukti" accept=".jpg,.jpeg,.png,.pdf" required></p>
     <p>Nominal: Rp10.000</p>
     <button type="submit">Simpan</button>
   </form>

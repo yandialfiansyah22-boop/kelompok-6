@@ -10,6 +10,22 @@
   <%- include('menu') %>
   <h1>Setoran per kelas <%= tahun %></h1>
   <p>✓ berarti sudah membayar Rp10.000 pada bulan itu.</p>
+
+  <div style="display:flex; flex-wrap:wrap; align-items:end; gap:12px; margin-bottom:16px">
+    <label style="min-width:200px">Pilih kelas
+      <select id="pilih">
+        <option value="">Semua kelas</option>
+        <% daftarKelas.forEach(function (k) { %>
+          <option value="<%= k.id %>"><%= k.kodeKelas %></option>
+        <% }) %>
+      </select>
+    </label>
+    <div class="aksi" style="margin:0">
+      <a id="pdf" href="/laporan/pdf">Unduh PDF</a>
+      <a id="excel" href="/laporan/excel">Unduh Excel</a>
+    </div>
+  </div>
+
   <div class="tabel rekap">
     <table>
       <tr>
@@ -17,12 +33,12 @@
         <% namaBulan.forEach(function (b) { %><th><%= b %></th><% }) %>
       </tr>
       <% daftarKelas.forEach(function (k) { %>
-        <tr>
+        <tr data-kelas="<%= k.id %>">
           <td><strong><%= k.kodeKelas %></strong></td>
           <% namaBulan.forEach(function (b, i) { %>
             <% const periode = tahun + '-' + String(i + 1).padStart(2, '0') %>
             <td>
-              <% if (k.transaksi.some(t => t.periode === periode)) { %>
+              <% if (k.transaksi.some(t => !t.deletedAt && t.periode === periode)) { %>
                 <span class="lunas">✓</span>
               <% } else { %>
                 <span class="belum">–</span>
@@ -33,5 +49,42 @@
       <% }) %>
     </table>
   </div>
+
+  <% const riwayat = daftarKelas
+       .flatMap(k => k.transaksi.filter(t => !t.deletedAt).map(t => ({ ...t, kelas: k })))
+       .sort((a, b) => b.tanggal - a.tanggal || b.id - a.id) %>
+  <h2>Riwayat setoran</h2>
+  <div class="tabel">
+    <table>
+      <tr><th>Tanggal</th><th>Kelas</th><th>Keterangan</th><th>Cara bayar</th><th>Nominal</th><th>Bukti</th></tr>
+      <% riwayat.forEach(function (t) { %>
+        <tr data-kelas="<%= t.kelas.id %>">
+          <td><%= t.tanggal.toLocaleDateString('id-ID') %></td>
+          <td><%= t.kelas.kodeKelas %></td>
+          <td><%= t.keterangan %></td>
+          <td><%= t.keterangan.startsWith('Bayar online') ? 'Online' : 'Lewat bendahara' %></td>
+          <td class="pemasukan">+ Rp<%= t.nominal.toLocaleString('id-ID') %></td>
+          <td><a href="/bukti/<%= t.id %>">Lihat bukti</a></td>
+        </tr>
+      <% }) %>
+    </table>
+  </div>
+  <p id="kosong" hidden>Belum ada setoran dari kelas ini.</p>
+
+  <script>
+    const pilih = document.getElementById('pilih');
+    function saring() {
+      const id = pilih.value;
+      document.querySelectorAll('tr[data-kelas]').forEach(r => r.hidden = id !== '' && r.dataset.kelas !== id);
+      for (const jenis of ['pdf', 'excel']) {
+        document.getElementById(jenis).href = '/laporan/' + jenis + (id ? '?kelas=' + id : '');
+      }
+      const ada = [...document.querySelectorAll('tr[data-kelas]')]
+        .some(r => !r.hidden && r.querySelector('.pemasukan'));
+      document.getElementById('kosong').hidden = ada;
+    }
+    pilih.addEventListener('change', saring);
+    window.addEventListener('pageshow', saring);
+  </script>
 </body>
 </html>

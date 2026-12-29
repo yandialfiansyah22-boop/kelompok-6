@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bukti Pembayaran</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 420px; margin: 24px auto; padding: 0 16px; color: #111; background: #fff; }
+    .kartu { border: 1px solid #ccd; border-top: 6px solid #00853f; border-radius: 12px; padding: 24px; }
+    h1 { font-size: 20px; color: #14277f; text-align: center; }
+    td { padding: 6px 0; vertical-align: top; }
+    td:first-child { color: #666; width: 130px; }
+    button { width: 100%; padding: 12px; margin-top: 16px; background: #14277f; color: #fff; border: 0; border-radius: 8px; }
+    @media print { button, a { display: none; } }
+  </style>
+</head>
+<body>
+  <div class="kartu">
+    <h1>Bukti Pembayaran Kas HMIF</h1>
+    <table>
+      <tr><td>Nomor</td><td><%= online ? online.orderId : 'KAS-' + t.id %></td></tr>
+      <tr><td>Tanggal</td><td><%= t.tanggal.toLocaleDateString('id-ID', { dateStyle: 'long' }) %></td></tr>
+      <tr><td>Kelas</td><td><%= t.kelas ? t.kelas.kodeKelas : '-' %></td></tr>
+      <tr><td>Keterangan</td><td><%= t.keterangan %></td></tr>
+      <tr><td>Cara bayar</td><td><%= online ? 'Online (Xendit)' : 'Lewat bendahara' %></td></tr>
+      <tr><td>Nominal</td><td><strong>Rp<%= t.nominal.toLocaleString('id-ID') %></strong></td></tr>
+      <tr><td>Status</td><td><strong style="color:#00853f">LUNAS</strong></td></tr>
+    </table>
+  </div>
+    <% if (bendahara && t.bukti) { %>
+    <p style="text-align:center"><a href="/uploads/<%= t.bukti %>" target="_blank">Lihat lampiran bukti transfer</a></p>
+  <% } %>
+  <button onclick="window.print()">Cetak / Simpan PDF</button>
+  <p style="text-align:center"><a href="/">Kembali ke beranda</a></p>
+</body>
+</html>

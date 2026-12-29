@@ -11,9 +11,9 @@
 
   <section class="intro">
     <div class="teks">
-            <% const jam = new Date().getHours();
+      <% const jam = new Date().getHours();
          const waktu = jam < 11 ? 'pagi' : jam < 15 ? 'siang' : jam < 18 ? 'sore' : 'malam'; %>
-      <p style="display:inline-block; margin:0; padding:8px 18px; border-radius:999px; background:var(--kartu); color:var(--biru); font-weight:800; box-shadow:0 8px 20px rgba(20,39,127,.12);">
+      <p style="display:inline-block; margin:0; padding:8px 18px; border-radius:999px; background:var(--kartu); color:var(--hijau); font-weight:800;">
         👋 Selamat <%= waktu %>, selamat datang di INFOKAS!
       </p>
       <p>Kas Himpunan Mahasiswa Informatika</p>
@@ -35,7 +35,7 @@
     </div>
   </section>
 
-    <section class="muncul" id="riwayat">
+  <section class="muncul" id="riwayat">
     <h2>Riwayat transaksi</h2>
     <div class="aksi">
       <a href="/cek-bayar">Cek Status Bayar</a>
@@ -51,7 +51,15 @@
             <td><%= t.keterangan %></td>
             <td><%= t.kelas ? t.kelas.kodeKelas : '-' %></td>
             <td class="<%= t.jenis %>"><%= t.jenis === 'pemasukan' ? '+' : '−' %> Rp<%= t.nominal.toLocaleString('id-ID') %></td>
-            <td><% if (t.bukti) { %><a href="/uploads/<%= t.bukti %>" target="_blank">Lihat</a><% } else { %>-<% } %></td>
+            <td>
+               <% if (t.jenis === 'pemasukan') { %>
+                <a href="/bukti/<%= t.id %>">Lihat bukti</a>
+              <% } else if (t.bukti) { %>
+                <a href="/uploads/<%= t.bukti %>" target="_blank">Lihat nota</a>
+              <% } else { %>
+                -
+              <% } %>
+            </td>
             <% if (bendahara) { %>
               <td><form method="POST" action="/hapus/<%= t.id %>" onsubmit="return confirm('Yakin hapus?')"><button>Hapus</button></form></td>
             <% } %>
@@ -62,21 +70,21 @@
     <p><button onclick="document.querySelectorAll('.lain').forEach(r => r.hidden = !r.hidden)">Lihat semua / ringkas</button></p>
   </section>
 
-    <section class="muncul fitur">
-    <h2>Kenapa memakai INFOKAS</h2>
-    <div class="kartu-grid">
-      <article><i>💰</i><h3>Saldo selalu terlihat</h3><p>Sisa kas dihitung dari setiap transaksi, tanpa hitung manual.</p></article>
-      <article><i>💳</i><h3>Bayar kas online</h3><p>Perwakilan kelas bisa membayar iuran lewat halaman pembayaran Xendit.</p></article>
-      <article><i>🧾</i><h3>Bukti pengeluaran</h3><p>Setiap pengeluaran baru disertai nota yang bisa dilihat.</p></article>
-      <article><i>✅</i><h3>Rekap per kelas</h3><p>Mudah mengecek kelas yang sudah dan belum membayar.</p></article>
-      <article><i>📊</i><h3>Laporan siap unduh</h3><p>Data kas bisa disimpan sebagai PDF atau Excel.</p></article>
-      <article><i>🔒</i><h3>Akses bendahara</h3><p>Hanya bendahara yang login yang bisa menambah dan menghapus data.</p></article>
-    </div>
-  </section>
-  
   <section class="muncul">
     <h2>Tentang HMIF</h2>
     <p>Wadah mahasiswa Informatika STT Cipasung. <a href="/tentang">Selengkapnya</a></p>
+  </section>
+
+  <section class="muncul fitur">
+    <h2>Kenapa memakai INFOKAS</h2>
+    <div class="kartu-grid">
+      <article><i>💰</i><h3>Saldo selalu terlihat</h3><p>Sisa kas dihitung dari setiap transaksi.</p></article>
+      <article><i>💳</i><h3>Bayar kas online</h3><p>Iuran bisa dibayar lewat halaman pembayaran Xendit.</p></article>
+      <article><i>🧾</i><h3>Ada bukti</h3><p>Nota pengeluaran dan bukti setoran bisa dilihat.</p></article>
+      <article><i>✅</i><h3>Rekap per kelas</h3><p>Mudah mengecek kelas yang sudah membayar.</p></article>
+      <article><i>📊</i><h3>Laporan siap unduh</h3><p>Data kas bisa disimpan sebagai PDF atau Excel.</p></article>
+      <article><i>🔒</i><h3>Akses bendahara</h3><p>Hanya bendahara yang bisa menambah dan menghapus data.</p></article>
+    </div>
   </section>
 
   <footer><img src="/img/logo-stt.jpg" alt="Logo STT Cipasung">HMIF, Sekolah Tinggi Teknologi Cipasung</footer>

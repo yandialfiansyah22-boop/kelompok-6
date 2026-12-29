@@ -97,6 +97,7 @@ app.post('/tambah', wajibBendahara, (req, res, next) => {
   });
 });
 
+require('./rute-setoran')(app, prisma, wajibBendahara);
 async function tampilSetoran(res, error) {
   const daftarKelas = await prisma.kelas.findMany({ orderBy: { id: 'asc' } });
   res.render('setoran', { daftarKelas, error });
@@ -144,5 +145,6 @@ require('./rute-laporan')(app, prisma);
 app.get('/tentang', (req, res) => res.render('tentang', { bendahara: req.session.role === 'bendahara' }));
 require('./rute-password')(app, prisma);
 require('./rute-foto')(app);
+require('./rute-bukti')(app, prisma);
 
 app.listen(process.env.PORT || 3000, () => console.log('Server jalan di http://localhost:3000'));
